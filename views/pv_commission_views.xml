@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Vue formulaire PV -->
+    <record id="view_pv_commission_form" model="ir.ui.view">
+        <field name="name">almiyah.pv.commission.form</field>
+        <field name="model">almiyah.pv.commission</field>
+        <field name="arch" type="xml">
+            <form string="Procès-Verbal">
+                <header>
+                    <button name="action_valider_pv" 
+                            string="Valider le PV" 
+                            type="object" 
+                            class="oe_highlight"
+                            invisible="state != 'brouillon'"/>
+                    <button name="action_archiver_pv" 
+                            string="Archiver" 
+                            type="object"
+                            invisible="state != 'valide'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,valide,archive"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" invisible="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reclamation_id"/>
+                            <field name="date_pv"/>
+                            <field name="decision"/>
+                            <field name="montant_dedommagement" invisible="decision == 'refuse'"/>
+                        </group>
+                        <group>
+                            <field name="president_id"/>
+                            <field name="date_validation" readonly="1" invisible="not date_validation"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Membres de la commission">
+                        <field name="membres_ids" widget="many2many_tags" nolabel="1"/>
+                    </group>
+                    
+                    <group string="Contenu du Procès-Verbal">
+                        <field name="contenu" widget="html" nolabel="1" 
+                               placeholder="Rédigez ici le contenu détaillé du PV : contexte, délibérations, arguments, décision motivée..."/>
+                    </group>
+                    
+                    <group string="Observations complémentaires">
+                        <field name="observations" nolabel="1" placeholder="Observations éventuelles..."/>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Signataires">
+                            <field name="signataire_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Pièces jointes">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Vue liste PV -->
+    <record id="view_pv_commission_tree" model="ir.ui.view">
+        <field name="name">almiyah.pv.commission.tree</field>
+        <field name="model">almiyah.pv.commission</field>
+        <field name="arch" type="xml">
+            <list string="Procès-Verbaux" create="1" edit="1" delete="1">
+                <field name="name"/>
+                <field name="date_pv"/>
+                <field name="reclamation_id"/>
+                <field name="decision" widget="badge" 
+                       decoration-success="decision == 'accepte'"
+                       decoration-danger="decision == 'refuse'"
+                       decoration-warning="decision == 'partiel'"/>
+                <field name="montant_dedommagement"/>
+                <field name="state" widget="badge"/>
+                <field name="president_id"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vue recherche -->
+    <record id="view_pv_commission_search" model="ir.ui.view">
+        <field name="name">almiyah.pv.commission.search</field>
+        <field name="model">almiyah.pv.commission</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher PV">
+                <field name="name"/>
+                <field name="reclamation_id"/>
+                <field name="president_id"/>
+                
+                <filter string="Brouillon" name="brouillon" domain="[('state', '=', 'brouillon')]"/>
+                <filter string="Validé" name="valide" domain="[('state', '=', 'valide')]"/>
+                <separator/>
+                <filter string="Accepté" name="accepte" domain="[('decision', '=', 'accepte')]"/>
+                <filter string="Refusé" name="refuse" domain="[('decision', '=', 'refuse')]"/>
+                
+                <group expand="0" string="Grouper par">
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Décision" name="group_decision" context="{'group_by': 'decision'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date_pv'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Action pour les PV -->
+    <record id="action_pv_commission" model="ir.actions.act_window">
+        <field name="name">Procès-Verbaux</field>
+        <field name="res_model">almiyah.pv.commission</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un nouveau Procès-Verbal
+            </p>
+            <p>
+                Rédigez les PV des commissions de redressement pour les réclamations commerciales.
+            </p>
+        </field>
+    </record>
+    
+</odoo>

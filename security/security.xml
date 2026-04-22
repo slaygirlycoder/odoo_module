@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Catégorie de module -->
+        <record id="module_category_almiyah" model="ir.module.category">
+            <field name="name">AlMiyah Djazair</field>
+            <field name="description">Gestion des réclamations AlMiyah Djazair</field>
+            <field name="sequence">10</field>
+        </record>
+        
+        <!-- Groupe Agent Clientèle -->
+        <record id="group_agent_clientele" model="res.groups">
+            <field name="name">Agent Clientèle</field>
+            <field name="category_id" ref="module_category_almiyah"/>
+            <field name="comment">Peut saisir et consulter les réclamations</field>
+        </record>
+        
+        <!-- Groupe Responsable Agence -->
+        <record id="group_responsable_agence" model="res.groups">
+            <field name="name">Responsable Agence</field>
+            <field name="category_id" ref="module_category_almiyah"/>
+            <field name="implied_ids" eval="[(4, ref('group_agent_clientele'))]"/>
+            <field name="comment">Peut gérer et assigner les réclamations</field>
+        </record>
+        
+        <!-- Groupe Agent Commercial -->
+        <record id="group_agent_commercial" model="res.groups">
+            <field name="name">Agent Commercial</field>
+            <field name="category_id" ref="module_category_almiyah"/>
+            <field name="comment">Traite les réclamations commerciales</field>
+        </record>
+        
+        <!-- Groupe Comptable -->
+        <record id="group_comptable" model="res.groups">
+            <field name="name">Comptable</field>
+            <field name="category_id" ref="module_category_almiyah"/>
+            <field name="comment">Valide les remboursements et génère les factures</field>
+        </record>
+        
+        <!-- Groupe Manager -->
+        <record id="group_manager" model="res.groups">
+            <field name="name">Manager AlMiyah</field>
+            <field name="category_id" ref="module_category_almiyah"/>
+            <field name="implied_ids" eval="[(4, ref('group_responsable_agence')), 
+                                              (4, ref('group_agent_commercial')), 
+                                              (4, ref('group_comptable'))]"/>
+            <field name="comment">Accès complet au module</field>
+        </record>
+
+        <!--MALAAK Groupe Commission de Redressement -->
+        <record id="group_commission_redressement" model="res.groups">
+            <field name="name">Commission de Redressement</field>
+            <field name="category_id" ref="module_category_almiyah"/>
+            <field name="comment">Membres de la commission d'étude des réclamations</field>
+        </record>
+
+
+    </data>
+</odoo>

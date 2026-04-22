@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue formulaire réclamation (extension crm.lead) -->
+    <record id="view_crm_lead_reclamation_form" model="ir.ui.view">
+        <field name="name">crm.lead.reclamation.form</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- CORRECTION: Utiliser xpath pour positionner les champs -->
+            <xpath expr="//field[@name='description']" position="after">
+                <field name="notes_internes" widget="html" invisible="not is_reclamation or type_reclamation != 'commercial'"/>
+                <field name="decision_commission" invisible="not is_reclamation or type_reclamation != 'commercial'"/>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+                <button name="action_valider_comptable" 
+                        string="Valider remboursement" 
+                        type="object" 
+                        groups="almiyah_reclamations.group_comptable"
+                        invisible="validation_comptable or not is_reclamation"/>
+            </xpath>
+
+            <!-- Ajout d'un bouton pour générer l'accusé de réception -->
+            <header position="inside">
+                <button name="action_generer_accuse_reception" 
+                        string="Accusé de réception" 
+                        type="object" 
+                        class="oe_highlight"
+                        invisible="not is_reclamation"/>
+                <button name="action_cloturer_reclamation" 
+                        string="Clôturer" 
+                        type="object" 
+                        class="oe_highlight"
+                        invisible="not is_reclamation or etat_reclamation == 'cloturee'"/>
+                <button name="action_archiver_reclamation" 
+                        string="Archiver" 
+                        type="object"
+                        invisible="not is_reclamation or etat_reclamation != 'cloturee'"/>
+                <field name="etat_reclamation" widget="statusbar" 
+                       invisible="not is_reclamation"/>
+            </header>
+            
+            <!-- Champs spécifiques aux réclamations -->
+            <field name="name" position="before">
+                <field name="is_reclamation" invisible="1"/>
+                <field name="numero_reclamation" 
+                       invisible="not is_reclamation" 
+                       readonly="1"/>
+            </field>
+            
+            <field name="partner_id" position="after">
+                <field name="date_reclamation" 
+                       invisible="not is_reclamation"/>
+                <field name="objet_reclamation" 
+                       invisible="not is_reclamation"/>
+                <field name="type_reclamation" 
+                       invisible="not is_reclamation"/>
+                <field name="origine_reclamation" 
+                       invisible="not is_reclamation"/>
+                <field name="canal_saisie" 
+                       invisible="not is_reclamation"/>
+                <field name="agent_clientele_id" 
+                       invisible="not is_reclamation"/>
+                <field name="agence_id" 
+                       invisible="not is_reclamation"/>
+                <field name="agents_commerciaux_ids" 
+                       widget="many2many_tags"
+                       invisible="not is_reclamation or type_reclamation != 'commercial'"
+                       placeholder="Sélectionnez les agents commerciaux..."/>
+            </field>
+            
+            <!-- Ajout informations réclamant -->
+            <field name="partner_id" position="attributes">
+                <attribute name="context">{'default_type_reclamant': 'citoyen'}</attribute>
+            </field>
+            
+            <xpath expr="//field[@name='partner_id']/.." position="after">
+                <group string="Informations réclamant" invisible="not is_reclamation">
+                    <field name="type_reclamant"/>
+                    <field name="commune_reclamant"/>
+                </group>
+            </xpath>
+
+            <!-- AJOUT: Section Traitement Commercial -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Traitement Commercial" invisible="not is_reclamation or type_reclamation != 'commercial'">
+                    <group>
+                        <group string="Commission de redressement">
+                            <field name="agents_commerciaux_ids" widget="many2many_tags" nolabel="1"/>
+                            <field name="date_etude"/>
+                        </group>
+                        <group string="Validation">
+                            <field name="validation_comptable"/>
+                            <field name="comptable_id" invisible="not validation_comptable"/>
+                            <field name="date_validation_comptable" invisible="not validation_comptable"/>
+                            <field name="facture_rectificative_id" invisible="not facture_rectificative_id"/>
+                        </group>
+                    </group>
+                    <group string="Étude et décision">
+                        <field name="notes_internes" widget="html" nolabel="1" placeholder="Notes internes de la commission..."/>
+                        <field name="decision_commission" nolabel="1" placeholder="Décision de la commission..."/>
+                    </group>
+                </page>
+        
+                <!-- Ajout onglet pièces justificatives -->
+                <page string="Pièces justificatives" invisible="not is_reclamation">
+                    <field name="document_ids" widget="many2many_binary"/>
+                </page>
+            </xpath>
+            
+        </field>
+    </record>
+    
+    <!-- Vue liste réclamations -->
+    <record id="view_crm_lead_reclamation_tree" model="ir.ui.view">
+        <field name="name">crm.lead.reclamation.tree</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <list string="Réclamations">
+                <field name="numero_reclamation"/>
+                <field name="name"/>
+                <field name="date_reclamation"/>
+                <field name="partner_id"/>
+                <field name="objet_reclamation"/>
+                <field name="type_reclamation"/>
+                <field name="origine_reclamation"/>
+                <field name="canal_saisie"/>
+                <field name="etat_reclamation" widget="badge" 
+                       decoration-success="etat_reclamation == 'cloturee'"
+                       decoration-warning="etat_reclamation == 'en_cours'"
+                       decoration-info="etat_reclamation == 'nouvelle'"/>
+                <field name="agence_id"/>
+                <field name="agent_clientele_id"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vue recherche réclamations -->
+    <record id="view_crm_lead_reclamation_search" model="ir.ui.view">
+        <field name="name">crm.lead.reclamation.search</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher réclamations">
+                <field name="name"/>
+                <field name="numero_reclamation"/>
+                <field name="partner_id"/>
+                <field name="objet_reclamation"/>
+                <field name="agence_id"/>
+                
+                <filter string="Nouvelles" name="nouvelles" 
+                        domain="[('etat_reclamation', '=', 'nouvelle')]"/>
+                <filter string="En cours" name="en_cours" 
+                        domain="[('etat_reclamation', '=', 'en_cours')]"/>
+                <filter string="Clôturées" name="cloturees" 
+                        domain="[('etat_reclamation', '=', 'cloturee')]"/>
+                <separator/>
+                <filter string="Commercial" name="commercial" 
+                        domain="[('type_reclamation', '=', 'commercial')]"/>
+                <filter string="Technique" name="technique" 
+                        domain="[('type_reclamation', '=', 'technique')]"/>
+                <separator/>
+                <filter string="En ligne" name="en_ligne" 
+                        domain="[('canal_saisie', '=', 'en_ligne')]"/>
+                <filter string="Guichet" name="guichet" 
+                        domain="[('canal_saisie', '=', 'guichet')]"/>
+                
+                <group expand="0" string="Grouper par">
+                    <filter string="État" name="group_etat" 
+                            context="{'group_by': 'etat_reclamation'}"/>
+                    <filter string="Type" name="group_type" 
+                            context="{'group_by': 'type_reclamation'}"/>
+                    <filter string="Agence" name="group_agence" 
+                            context="{'group_by': 'agence_id'}"/>
+                    <filter string="Date" name="group_date" 
+                            context="{'group_by': 'date_reclamation'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Action pour les réclamations -->
+    <record id="action_reclamations" model="ir.actions.act_window">
+        <field name="name">Réclamations</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_reclamation', '=', True)]</field>
+        <field name="context">{'default_is_reclamation': True, 'default_type_reclamation': 'commercial', 'default_type': 'opportunity'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Enregistrer une nouvelle réclamation
+            </p>
+            <p>
+                Créez et suivez les réclamations des citoyens et entreprises.
+            </p>
+        </field>
+    </record>
+</odoo>

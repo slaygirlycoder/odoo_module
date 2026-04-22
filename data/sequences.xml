@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Séquence pour les numéros de réclamation -->
+    <record id="sequence_reclamation" model="ir.sequence">
+        <field name="name">Numéro de réclamation</field>
+        <field name="code">almiyah.reclamation</field>
+        <field name="prefix">REC/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="number_next">1</field>
+    </record>
+
+    <!-- MALAAAAAK Séquence pour pv_commission -->
+
+    <record id="sequence_pv_commission" model="ir.sequence">
+        <field name="name">Numéro PV Commission</field>
+        <field name="code">almiyah.pv.commission</field>
+        <field name="prefix">PV/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_increment">1</field>
+        <field name="number_next">1</field>
+    </record>
+
+
+
+</odoo>

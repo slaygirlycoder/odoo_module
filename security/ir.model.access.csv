@@ -1,0 +1,12 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_crm_lead_agent_clientele,crm.lead.agent.clientele,crm.model_crm_lead,group_agent_clientele,1,1,1,0
+access_crm_lead_responsable,crm.lead.responsable,crm.model_crm_lead,group_responsable_agence,1,1,1,1
+access_crm_lead_agent_commercial,crm.lead.agent.commercial,crm.model_crm_lead,group_agent_commercial,1,1,0,0
+access_crm_lead_comptable,crm.lead.comptable,crm.model_crm_lead,group_comptable,1,1,0,0
+access_crm_lead_manager,crm.lead.manager,crm.model_crm_lead,group_manager,1,1,1,1
+access_res_partner_agent_clientele,res.partner.agent.clientele,base.model_res_partner,group_agent_clientele,1,1,1,0
+access_res_partner_responsable,res.partner.responsable,base.model_res_partner,group_responsable_agence,1,1,1,1
+access_res_partner_manager,res.partner.manager,base.model_res_partner,group_manager,1,1,1,1
+access_pv_commission_user,almiyah.pv.commission.user,model_almiyah_pv_commission,base.group_user,1,0,0,0
+access_pv_commission_agent,almiyah.pv.commission.agent,model_almiyah_pv_commission,group_agent_commercial,1,1,1,0
+access_pv_commission_manager,almiyah.pv.commission.manager,model_almiyah_pv_commission,group_manager,1,1,1,1

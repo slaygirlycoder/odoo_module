@@ -1,0 +1,8 @@
+<record id="ir_cron_archiver_reclamations" model="ir.cron">
+    <field name="name">Archivage automatique des réclamations</field>
+    <field name="model_id" ref="model_crm_lead"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_archiver_reclamations()</field>
+    <field name="interval_number">1</field>
+    <field name="interval_type">days</field>
+</record>

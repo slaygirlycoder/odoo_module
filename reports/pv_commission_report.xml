@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Action de rapport -->
+    <record id="action_report_pv_commission" model="ir.actions.report">
+        <field name="name">Procès-Verbal Commission</field>
+        <field name="model">almiyah.pv.commission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">almiyah_reclamations.report_pv_commission_document</field>
+        <field name="report_file">almiyah_reclamations.report_pv_commission_document</field>
+        <field name="binding_model_id" ref="model_almiyah_pv_commission"/>
+        <field name="binding_type">report</field>
+    </record>
+    
+    <!-- Template du rapport -->
+    <template id="report_pv_commission_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        
+                        <!-- En-tête -->
+                        <div class="text-center mb-5">
+                            <h2><strong>PROCÈS-VERBAL DE LA COMMISSION DE REDRESSEMENT</strong></h2>
+                            <h3 class="text-muted" t-field="o.name"/>
+                        </div>
+                        
+                        <!-- Informations générales -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Date du PV:</strong> <span t-field="o.date_pv"/><br/>
+                                <strong>Réclamation N°:</strong> <span t-field="o.reclamation_id.numero_reclamation"/><br/>
+                                <strong>Réclamant:</strong> <span t-field="o.reclamation_id.partner_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Président:</strong> <span t-field="o.president_id.name"/><br/>
+                                <strong>État:</strong> <span t-field="o.state"/>
+                            </div>
+                        </div>
+                        
+                        <hr class="mt-3 mb-3"/>
+                        
+                        <!-- Membres de la commission -->
+                        <div class="mt-4">
+                            <h4>Composition de la commission</h4>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Fonction</th>
+                                        <th>Département</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.membres_ids" t-as="membre">
+                                        <tr>
+                                            <td><span t-field="membre.name"/></td>
+                                            <td><span t-field="membre.job_id"/></td>
+                                            <td><span t-field="membre.department_id.name"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Contenu du PV -->
+                        <div class="mt-4">
+                            <h4>Délibération</h4>
+                            <div t-field="o.contenu" class="mt-3"/>
+                        </div>
+                        
+                        <!-- Décision -->
+                        <div class="mt-5 p-3" style="background-color: #f8f9fa; border-left: 4px solid #007bff;">
+                            <h4>Décision de la commission</h4>
+                            <p class="mb-2">
+                                <strong>Décision:</strong> 
+                                <span t-if="o.decision == 'accepte'" class="badge badge-success">Réclamation Acceptée</span>
+                                <span t-if="o.decision == 'refuse'" class="badge badge-danger">Réclamation Refusée</span>
+                                <span t-if="o.decision == 'partiel'" class="badge badge-warning">Acceptée Partiellement</span>
+                            </p>
+                            <p t-if="o.montant_dedommagement > 0">
+                                <strong>Montant du dédommagement:</strong> 
+                                <span t-field="o.montant_dedommagement"/> DA
+                            </p>
+                        </div>
+                        
+                        <!-- Observations -->
+                        <div class="mt-4" t-if="o.observations">
+                            <h4>Observations</h4>
+                            <p t-field="o.observations"/>
+                        </div>
+                        
+                        <!-- Signatures -->
+                        <div class="mt-5">
+                            <h4>Signatures</h4>
+                            <div class="row mt-4">
+                                <t t-foreach="o.signataire_ids" t-as="signataire">
+                                    <div class="col-4 text-center mb-4">
+                                        <p class="mb-5"><strong t-field="signataire.name"/></p>
+                                        <p class="border-top pt-2">Signature</p>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                        
+                        <!-- Pied de page -->
+                        <div class="text-center mt-5">
+                            <p class="text-muted">
+                                <small>
+                                    Document généré le 
+                                    <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y à %H:%M')"/>
+                                </small>
+                            </p>
+                        </div>
+                        
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    
+</odoo>

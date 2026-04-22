@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue formulaire simplifiée pour réclamants -->
+    <record id="view_partner_reclamant_form_simple" model="ir.ui.view">
+        <field name="name">res.partner.reclamant.form.simple</field>
+        <field name="model">res.partner</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Réclamant">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom et Prénom / Raison sociale" required="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Informations principales">
+                            <field name="type_reclamant" widget="radio" required="1"/>
+                            <field name="raison_sociale" 
+                                   invisible="type_reclamant != 'entreprise'" 
+                                   required="type_reclamant == 'entreprise'"
+                                   placeholder="Raison sociale de l'entreprise"/>
+                        </group>
+                        <group string="Coordonnées">
+                            <field name="phone" placeholder="+213 555 123 456" required="1"/>
+                            <field name="email" placeholder="email@exemple.dz"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Adresse">
+                            <field name="street" placeholder="Numéro et nom de rue" required="1"/>
+                            <field name="commune" placeholder="Nom de la commune" required="1"/>
+                        </group>
+                        <group string="Statistiques" invisible="reclamation_count == 0">
+                            <field name="reclamation_count" string="Nombre de réclamations"/>
+                        </group>
+                    </group>
+                    
+                    <notebook invisible="reclamation_count == 0">
+                        <page string="Réclamations">
+                            <field name="reclamation_ids" readonly="1">
+                                <list>
+                                    <field name="numero_reclamation" string="N°"/>
+                                    <field name="date_reclamation" string="Date"/>
+                                    <field name="objet_reclamation" string="Objet"/>
+                                    <field name="etat_reclamation" string="État"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Surcharge de la vue par défaut pour les réclamants -->
+    <record id="action_reclamants" model="ir.actions.act_window">
+        <field name="name">Réclamants</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type_reclamant', '!=', False)]</field>
+        <field name="context">{
+            'default_type_reclamant': 'citoyen',
+            'form_view_ref': 'almiyah_reclamations.view_partner_reclamant_form_simple'
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un nouveau réclamant
+            </p>
+            <p>
+                Enregistrez les informations des citoyens et entreprises qui déposent des réclamations.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Vue liste réclamants -->
+    <record id="view_partner_reclamant_tree" model="ir.ui.view">
+        <field name="name">res.partner.reclamant.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Réclamants">
+                <field name="name"/>
+                <field name="type_reclamant"/>
+                <field name="commune"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="reclamation_count"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vue recherche réclamants -->
+    <record id="view_partner_reclamant_search" model="ir.ui.view">
+        <field name="name">res.partner.reclamant.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher réclamants">
+                <field name="name"/>
+                <field name="commune"/>
+                <field name="type_reclamant"/>
+                <filter string="Citoyens" name="citoyen" domain="[('type_reclamant', '=', 'citoyen')]"/>
+                <filter string="Entreprises" name="entreprise" domain="[('type_reclamant', '=', 'entreprise')]"/>
+                <filter string="Cellule de Veille" name="cellule_veille" domain="[('type_reclamant', '=', 'cellule_veille')]"/>
+                <group expand="0" string="Grouper par">
+                    <filter string="Type" name="group_type" context="{'group_by': 'type_reclamant'}"/>
+                    <filter string="Commune" name="group_commune" context="{'group_by': 'commune'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Action pour les réclamants -->
+    <record id="action_reclamants" model="ir.actions.act_window">
+        <field name="name">Réclamants</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type_reclamant', '!=', False)]</field>
+        <field name="context">{'default_type_reclamant': 'citoyen'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer un nouveau réclamant
+            </p>
+            <p>
+                Enregistrez les informations des citoyens et entreprises qui déposent des réclamations.
+            </p>
+        </field>
+    </record>
+</odoo>

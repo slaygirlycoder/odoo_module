@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu principal -->
+    <menuitem id="menu_almiyah_root" 
+              name="AlMiyah Djazair" 
+              sequence="10"/>
+    
+    <!-- Menu Réclamations -->
+    <menuitem id="menu_almiyah_reclamations" 
+              name="Réclamations" 
+              parent="menu_almiyah_root" 
+              sequence="10"/>
+    
+    <menuitem id="menu_reclamations_list" 
+              name="Toutes les réclamations" 
+              parent="menu_almiyah_reclamations" 
+              action="action_reclamations" 
+              sequence="10"/>
+    
+    <menuitem id="menu_reclamations_nouvelles" 
+              name="Nouvelles réclamations" 
+              parent="menu_almiyah_reclamations" 
+              action="action_reclamations" 
+              sequence="20"/>
+
+    <!-- NOUVEAU: Menu PV -->
+    <menuitem id="menu_pv_commission" 
+              name="Procès-Verbaux" 
+              parent="menu_almiyah_reclamations" 
+              action="action_pv_commission" 
+              sequence="30"/>
+    
+    <!-- Menu Réclamants -->
+    <menuitem id="menu_almiyah_reclamants" 
+              name="Réclamants" 
+              parent="menu_almiyah_root" 
+              sequence="20"/>
+    
+    <menuitem id="menu_reclamants_list" 
+              name="Tous les réclamants" 
+              parent="menu_almiyah_reclamants" 
+              action="action_reclamants" 
+              sequence="10"/>
+    
+    <!-- Menu Configuration -->
+    <menuitem id="menu_almiyah_configuration" 
+              name="Configuration" 
+              parent="menu_almiyah_root" 
+              sequence="100"/>
+</odoo>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action de rapport -->
+    <record id="action_report_accuse_reception" model="ir.actions.report">
+        <field name="name">Accusé de réception</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">almiyah_reclamations.report_accuse_reception_document</field>
+        <field name="report_file">almiyah_reclamations.report_accuse_reception_document</field>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_type">report</field>
+    </record>
+    
+    <!-- Template du rapport -->
+    <template id="report_accuse_reception_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="text-center mb-4">
+                            <h2>ACCUSÉ DE RÉCEPTION DE RÉCLAMATION</h2>
+                        </div>
+                        
+                        <div class="row mt-5 mb-4">
+                            <div class="col-6">
+                                <strong>AlMiyah Djazair</strong><br/>
+                                <span t-field="o.agence_id.name"/><br/>
+                                <span t-field="o.agence_id.street"/><br/>
+                                <span t-field="o.agence_id.phone"/>
+                            </div>
+                            <div class="col-6 text-right">
+                                <strong>Date:</strong> <span t-field="o.date_reclamation"/><br/>
+                                <strong>N° Réclamation:</strong> <span t-field="o.numero_reclamation" class="text-primary"/>
+                            </div>
+                        </div>
+                        
+                        <hr/>
+                        
+                        <h4 class="mt-4 mb-3">Informations du réclamant</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <th style="width: 30%;">Nom/Raison sociale:</th>
+                                <td><span t-field="o.partner_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <th>Type:</th>
+                                <td><span t-field="o.type_reclamant"/></td>
+                            </tr>
+                            <tr>
+                                <th>Adresse:</th>
+                                <td><span t-field="o.partner_id.street"/></td>
+                            </tr>
+                            <tr>
+                                <th>Commune:</th>
+                                <td><span t-field="o.commune_reclamant"/></td>
+                            </tr>
+                            <tr>
+                                <th>Téléphone:</th>
+                                <td><span t-field="o.partner_id.phone"/></td>
+                            </tr>
+                            <tr>
+                                <th>Email:</th>
+                                <td><span t-field="o.partner_id.email"/></td>
+                            </tr>
+                        </table>
+                        
+                        <h4 class="mt-4 mb-3">Détails de la réclamation</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <th style="width: 30%;">Objet:</th>
+                                <td><span t-field="o.objet_reclamation"/></td>
+                            </tr>
+                            <tr>
+                                <th>Type:</th>
+                                <td><span t-field="o.type_reclamation"/></td>
+                            </tr>
+                            <tr>
+                                <th>Canal de saisie:</th>
+                                <td><span t-field="o.canal_saisie"/></td>
+                            </tr>
+                            <tr>
+                                <th>Description:</th>
+                                <td><span t-field="o.description"/></td>
+                            </tr>
+                        </table>
+                        
+                        <div class="alert alert-info mt-5">
+                            <p class="mb-0">
+                                <strong>Important:</strong> Conservez ce numéro de réclamation 
+                                (<strong t-field="o.numero_reclamation"/>) pour suivre l'état 
+                                de votre demande.
+                            </p>
+                            <p class="mb-0 mt-2">
+                                Vous pouvez consulter l'état de votre réclamation en ligne à 
+                                tout moment sur notre site web.
+                            </p>
+                        </div>
+                        
+                        <div class="text-center mt-5">
+                            <p class="text-muted">
+                                <small>
+                                    Document généré automatiquement le 
+                                    <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y à %H:%M')"/>
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
